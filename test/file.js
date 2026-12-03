@@ -61,7 +61,15 @@ describe('file', () => {
 			});
 		});
 
-		it('should error if existing file is read only', (done) => {
+		it('should error if existing file is read only', function (done) {
+			// Root ignores the permission bits, so the copy succeeds and the
+			// assertion below can never hold. CI runs as a normal user; a local
+			// root shell is the only place this is unreachable.
+			if (process.getuid && process.getuid() === 0) {
+				this.skip();
+				return;
+			}
+
 			fs.writeFileSync(uploadPath, 'hsdkjhgkjsfhkgj');
 			fs.chmodSync(uploadPath, '444');
 
