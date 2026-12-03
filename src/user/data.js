@@ -97,8 +97,9 @@ module.exports = function (User) {
 		fields = fields.slice();
 		ensureRequiredFields(fields, fieldsToRemove);
 
-		const uniqueUids = _.uniq(uids).filter(uid => isFinite(uid) && uid > 0);
-		const remoteIds = _.uniq(uids).filter(uid => !isFinite(uid));
+		const uniqueIds = _.uniq(uids);
+		const uniqueUids = uniqueIds.filter(uid => isFinite(uid) && uid > 0);
+		const remoteIds = uniqueIds.filter(uid => !isFinite(uid));
 
 		if (!customFieldWhiteList) {
 			await User.reloadCustomFieldWhitelist();
@@ -114,23 +115,21 @@ module.exports = function (User) {
 			fields = fields.filter(value => value !== 'password');
 		}
 
-		let users = await db.getObjectsFields(
-			uniqueUids.map(uid => `user:${uid}`).concat(remoteIds.map(id => `userRemote:${id}`)),
-			fields
-		);
-
 		// Handle when some remoteIds are group actors
 		const combinedUids = uniqueUids.concat(remoteIds);
-		let remoteCids = await categories.exists(remoteIds);
-		remoteCids = remoteCids
+		let [users, remoteExists] = await Promise.all([
+			db.getObjectsFields(
+				uniqueUids.map(uid => `user:${uid}`).concat(remoteIds.map(id => `userRemote:${id}`)),
+				fields
+			),
+			categories.exists(remoteIds),
+		]);
+		const remoteCids = remoteExists
 			.map((exists, idx) => exists ? remoteIds[idx] : null)
 			.filter(Boolean);
 		if (remoteCids.length) {
-			let categoryData = await categories.getCategoriesFields(remoteCids, ['cid', 'slug', 'name', 'backgroundImage']);
-			categoryData = categoryData.reduce((map, categoryObj) => {
-				map.set(categoryObj.cid, categoryObj);
-				return map;
-			}, new Map());
+			const categoryObjs = await categories.getCategoriesFields(remoteCids, ['cid', 'slug', 'name', 'backgroundImage']);
+			const categoryData = new Map(categoryObjs.map(categoryObj => [categoryObj.cid, categoryObj]));
 			users = users.map((userObj, idx) => {
 				const cid = combinedUids[idx];
 				if (remoteCids.includes(cid)) {
@@ -230,16 +229,18 @@ module.exports = function (User) {
 			single = true;
 		}
 
-		const [userSettings, isAdmin, isGlobalModerator] = await Promise.all([
+		const [userSettings, isAdmin, isGlobalModerator, isModOfAny, customFields] = await Promise.all([
 			User.getMultipleUserSettings(users.map(user => user.uid)),
 			User.isAdministrator(callerUID),
 			User.isGlobalModerator(callerUID),
+			User.isModeratorOfAnyCategory(callerUID),
+			User.customFields.getFields(),
 		]);
 
-		users = await Promise.all(users.map(async (userData, idx) => {
+		users = users.map((userData, idx) => {
 			const _userData = { ...userData };
 
-			const isSelf = parseInt(callerUID, 10) === parseInt(_userData.uid, 10);
+			const isSelf = String(callerUID) === String(_userData.uid);
 			const privilegedOrSelf = isAdmin || isGlobalModerator || isSelf;
 
 			if (!privilegedOrSelf && !userSettings[idx].showemail) {
@@ -248,8 +249,9 @@ module.exports = function (User) {
 			if (!privilegedOrSelf && !userSettings[idx].showfullname) {
 				_userData.fullname = '';
 			}
+			User.customFields.hideCustomFields(callerUID, _userData, isAdmin || isModOfAny, customFields);
 			return _userData;
-		}));
+		});
 
 		return single ? users.pop() : users;
 	};
@@ -310,7 +312,7 @@ module.exports = function (User) {
 					user.picture = user.uploadedpicture;
 				}
 			}
-			
+
 			if (user.hasOwnProperty('cover:url')) {
 				user['cover:url'] = user['cover:url'] ?
 					prependRelativePath(user['cover:url']) :

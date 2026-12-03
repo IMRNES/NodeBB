@@ -1,3 +1,68 @@
+#### v4.16.9 (2026-11-20)
+
+##### Chores
+
+*  incrementing version number - v4.16.9 (9df08d2c)
+*  up eslint-config-nodebb (8a5db4f1)
+*  up eslint-config-nodebb (9d1178bb)
+*  up eslint-config-nodebb (9d59e475)
+*  update changelog for v4.16.8 (bf8a7cb0)
+
+##### Bug Fixes
+
+*  fullname enumeration via user search (2cd47f8d)
+*  remove logs in register/abort that logs entire session (c42651e8)
+*  don't crash on redis, closes #15141 (c4b32035)
+*  closes #15138, cast string 'true'/'false' to boolean for trust_proxy (9c276101)
+*  open chat modal at its full width (#15127) (5456eac3)
+*  run createIndices on full upgrade (schema step), not only runParticular (#15126) (005c0624)
+*  call createIndices in upgrade, closes #15123 (69e8f6b6)
+*  use privileges.topics.canRead which handles scheduled deleted topics (7bf1874d)
+
+##### Other Changes
+
+*  fix some lint issues (3df12281)
+
+##### Tests
+
+*  add missing tests for teaser and replies routes (64872d1a)
+
+#### v4.16.8 (2026-11-12)
+
+##### Chores
+
+*  incrementing version number - v4.16.8 (f7ee36d6)
+*  update changelog for v4.16.7 (da90487d)
+
+##### New Features
+
+*  closes #15115, allow modifiying email verification type (c2451a48)
+
+##### Bug Fixes
+
+*  show the edited indicator on grouped chat messages (#15106) (b04f482e)
+*  decode all HTML entities in ACP page title (#15109) (670e80d3)
+*  case sensitive path regexes, add missing tests (7c909367)
+*  hide custom user fields in user data on /api/user/:userslug (39da887d)
+*  on topics' internal method deleteTopics, call topics.purgePostsAndTopic so other users' posts are not orphaned (2f5e2f04)
+*  dont error if app.user or app.user.blocks is undefined (f47b6404)
+*  closes #15082, fix modal event handler (9c1271df)
+* **emailer:**  mask raw email addresses in plugin  cancellation logs to prevent PII leaks (894651cf)
+
+##### Refactors
+
+*  don need to delete req.query.lang (df7eca6e)
+*  don't modify req.query (79373f4f)
+*  use searchQuery (25121d4a)
+*  dont write to req.query (6045e2af)
+*  refactor: use regex for api & admin path so it works in express v4 & v5 (542f47e7)
+*  use regex for api & admin path so it works in express v4 & v5 (fe806595)
+
+##### Tests
+
+*  fix redis tests (04f4c782)
+*  add a test for user.deleteCount and counters (130aadd0)
+
 #### v4.16.7 (2026-10-31)
 
 ##### Chores

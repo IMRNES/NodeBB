@@ -300,16 +300,6 @@ define('forum/chats/messages', [
 		socket.on('connect', onChatReconnect);
 	};
 
-	/**
-	 * Finds the reply-quote element that renders the given message as a parent.
-	 *
-	 * @param {string|number} messageId Message identifier
-	 * @returns {JQuery} Parent message element(s)
-	 */
-	function parentMessageEl(messageId) {
-		return $(`[component="chat/message/parent"][data-parent-mid="${messageId}"]`);
-	}
-
 	async function onChatMessageEdited(data) {
 		await Promise.all(data.messages.map(async (message) => {
 			const self = parseInt(message.fromuid, 10) === parseInt(app.user.uid, 10);
@@ -317,28 +307,32 @@ define('forum/chats/messages', [
 			const html = await messages.parseMessage(message);
 			const msgEl = components.get('chat/message', message.mid);
 			if (msgEl.length) {
-				const componentsToReplace = [
-					'[component="chat/message/body"]',
-					'[component="chat/message/edited"]',
-				];
-				componentsToReplace.forEach((cmp) => {
-					msgEl.find(cmp).replaceWith(html.find(cmp));
-				});
-				messages.onMessagesAddedToDom(msgEl);
+				msgEl.find('[component="chat/message/body"]')
+					.replaceWith(html.find('[component="chat/message/body"]'));
+
+				// The edited indicator sits in the header for the first message of a set
+				// and next to the body otherwise, so update it in place instead of replacing it
+				const editedEl = html.find('[component="chat/message/edited"]').first();
+				msgEl.find('[component="chat/message/edited"]')
+					.attr('title', editedEl.attr('title'))
+					.toggleClass('hidden', editedEl.hasClass('hidden'));
+				messages.onMessagesAddedToDom(components.get('chat/message', message.mid));
 			}
-			const parentEl = parentMessageEl(message.mid);
+			const parentEl = $(`[component="chat/message/parent"][data-parent-mid="${message.mid}"]`);
 			if (parentEl.length) {
 				parentEl.find('[component="chat/message/parent/content"]').html(
 					html.find('[component="chat/message/body"]').html()
 				);
-				messages.onMessagesAddedToDom(parentEl);
+				messages.onMessagesAddedToDom(
+					$(`[component="chat/message/parent"][data-parent-mid="${message.mid}"]`)
+				);
 			}
 		}));
 	}
 
 	function onChatMessageDeleted(messageId) {
 		const msgEl = components.get('chat/message', messageId);
-		const parentEl = parentMessageEl(messageId);
+		const parentEl = $(`[component="chat/message/parent"][data-parent-mid="${messageId}"]`);
 		const isSelf = parseInt(msgEl.attr('data-uid'), 10) === app.user.uid;
 		const isParentSelf = parseInt(parentEl.attr('data-uid'), 10) === app.user.uid;
 		msgEl.toggleClass('deleted', true);
@@ -355,7 +349,7 @@ define('forum/chats/messages', [
 
 	function onChatMessageRestored(message) {
 		const msgEl = components.get('chat/message', message.messageId);
-		const parentEl = parentMessageEl(message.messageId);
+		const parentEl = $(`[component="chat/message/parent"][data-parent-mid="${message.messageId}"]`);
 		const isSelf = parseInt(msgEl.attr('data-uid'), 10) === app.user.uid;
 		const isParentSelf = parseInt(parentEl.attr('data-uid'), 10) === app.user.uid;
 		msgEl.toggleClass('deleted', false);
@@ -363,13 +357,13 @@ define('forum/chats/messages', [
 		if (!isSelf) {
 			msgEl.find('[component="chat/message/body"]')
 				.html(message.content);
-			messages.onMessagesAddedToDom(msgEl);
+			messages.onMessagesAddedToDom(components.get('chat/message', message.messageId));
 		}
 
 		if (!isParentSelf && parentEl.length) {
 			parentEl.find('[component="chat/message/parent/content"]')
 				.html(message.content);
-			messages.onMessagesAddedToDom(parentEl);
+			messages.onMessagesAddedToDom($(`[component="chat/message/parent"][data-parent-mid="${message.messageId}"]`));
 		}
 	}
 
@@ -420,74 +414,33 @@ define('forum/chats/messages', [
 		}
 	};
 
-	/**
-	 * Builds the API route for a single chat message.
-	 *
-	 * @param {string|number} roomId Chat room identifier
-	 * @param {string|number} messageId Message identifier
-	 * @returns {string} Relative API route for the message
-	 */
-	function messageRoute(roomId, messageId) {
-		return `/chats/${roomId}/messages/${encodeURIComponent(messageId)}`;
-	}
-
-	/**
-	 * Asks the user for confirmation before running an action.
-	 *
-	 * @param {string} confirmMessage Translated confirmation prompt
-	 * @param {Function} action Callback returning a promise for the confirmed action
-	 * @returns {void}
-	 */
-	function confirmAndRun(confirmMessage, action) {
-		modals.confirm(confirmMessage, function (ok) {
+	messages.delete = function (messageId, roomId) {
+		modals.confirm('[[modules:chat.delete-message-confirm]]', function (ok) {
 			if (!ok) {
 				return;
 			}
 
-			action().catch(alerts.error);
-		});
-	}
-
-	/**
-	 * Soft-deletes a chat message after confirmation, so it can be restored later.
-	 *
-	 * @param {string|number} messageId Message identifier
-	 * @param {string|number} roomId Chat room identifier
-	 * @returns {void}
-	 */
-	messages.delete = function (messageId, roomId) {
-		confirmAndRun('[[modules:chat.delete-message-confirm]]', () => {
-			return api.del(`${messageRoute(roomId, messageId)}/state`, {}).then(() => {
+			api.del(`/chats/${roomId}/messages/${encodeURIComponent(messageId)}/state`, {}).then(() => {
 				components.get('chat/message', messageId).toggleClass('deleted', true);
-			});
+			}).catch(alerts.error);
 		});
 	};
 
-	/**
-	 * Restores a previously soft-deleted chat message.
-	 *
-	 * @param {string|number} messageId Message identifier
-	 * @param {string|number} roomId Chat room identifier
-	 * @returns {void}
-	 */
 	messages.restore = function (messageId, roomId) {
-		api.put(`${messageRoute(roomId, messageId)}/state`, {}).then(() => {
+		api.put(`/chats/${roomId}/messages/${encodeURIComponent(messageId)}/state`, {}).then(() => {
 			components.get('chat/message', messageId).toggleClass('deleted', false);
 		}).catch(alerts.error);
 	};
 
-	/**
-	 * Permanently removes a chat message after confirmation.
-	 *
-	 * @param {string|number} messageId Message identifier
-	 * @param {string|number} roomId Chat room identifier
-	 * @returns {void}
-	 */
 	messages.purge = function (messageId, roomId) {
-		confirmAndRun('[[modules:chat.purge-message-confirm]]', () => {
-			return api.del(messageRoute(roomId, messageId), {}).then(() => {
+		modals.confirm('[[modules:chat.purge-message-confirm]]', function (ok) {
+			if (!ok) {
+				return;
+			}
+
+			api.del(`/chats/${roomId}/messages/${encodeURIComponent(messageId)}`, {}).then(() => {
 				components.get('chat/message', messageId).remove();
-			});
+			}).catch(alerts.error);
 		});
 	};
 
