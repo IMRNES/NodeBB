@@ -428,9 +428,9 @@ function filterByTimerange(posts, timeRange, timeFilter) {
  */
 function filterByTags(posts, hasTags) {
 	if (Array.isArray(hasTags) && hasTags.length) {
-		return posts.filter(post =>
-			Array.isArray(post?.topic?.tags) &&
-			hasTags.every(tag => post.topic.tags.includes(tag))
+		return posts.filter(
+			post => Array.isArray(post?.topic?.tags) &&
+				hasTags.every(tag => post.topic.tags.includes(tag))
 		);
 	}
 	return posts;

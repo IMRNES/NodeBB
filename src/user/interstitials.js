@@ -129,6 +129,8 @@ Interstitials.email = async (data) => {
 						if (!hasPassword || isPasswordCorrect) {
 							// User explicitly clearing their email
 							await user.email.remove(userData.uid, data.req.session.id);
+						} else {
+							throw new Error('[[error:invalid-password]]');
 						}
 					}
 				}
