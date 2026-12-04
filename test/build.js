@@ -141,6 +141,51 @@ describe('Build', () => {
 		});
 	});
 
+	// The forum's skin is a fork-local addition, and it fails *silently*: drop the
+	// `@import "imrnes"` from src/meta/css.js, or restore a `!default` in
+	// public/scss/overrides.scss so Harmony's own value wins, and the build still
+	// succeeds — the forum just goes back to a white theme with the default font.
+	// Nothing else in the suite looks at the colours, so this is the only place
+	// that would notice.
+	//
+	// It builds the stylesheet itself rather than reading the one the test above
+	// produced: mocha's --grep runs a single test, and a test that only passes
+	// when its neighbour ran first is a test that hides the regression it exists
+	// to catch.
+	it('should compile the IMRNES skin into the client stylesheet', async function () {
+		this.timeout(0);
+		await build.build(['client side styles']);
+		const css = fs.readFileSync(path.join(__dirname, '../build/public/client.css'), 'utf8');
+
+		// Bootstrap resolves $body-bg into a custom property; a light theme puts
+		// #fff here.
+		assert(
+			css.includes('--bs-body-bg: #0f0518'),
+			'body background is not the skin colour — overrides.scss is not winning'
+		);
+		assert(
+			css.includes('--bs-body-color: #E6E6FA'),
+			'body foreground is not the skin colour'
+		);
+		// The selector half, i.e. imrnes.scss actually imported.
+		assert(
+			css.includes('radial-gradient(ellipse at top'),
+			'page gradient missing — imrnes.scss was not imported'
+		);
+		assert(
+			css.includes('"Press Start 2P"'),
+			'pixel font missing from the bundle'
+		);
+		// Both faces are self-hosted; a 404 here is invisible in the CSS.
+		['press-start-2p.woff2', 'share-tech-mono.woff2'].forEach((font) => {
+			assert(
+				file.existsSync(path.join(__dirname, '../public/fonts', font)),
+				`font ${font} is referenced but not shipped`
+			);
+			assert(css.includes(`fonts/${font}`), `font ${font} is not referenced in the bundle`);
+		});
+	});
+
 	it('should build admin control panel styles', (done) => {
 		build.build(['admin control panel styles'], (err) => {
 			assert.ifError(err);
