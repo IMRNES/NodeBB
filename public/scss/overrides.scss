@@ -1,1 +1,205 @@
 // global bs5 overrides if necessary
+//
+// IMRNES skin — the Sass half of the forum theme. This file is imported before
+// bootstrap/scss/variables (see src/meta/css.js), so every component bootstrap
+// generates (cards, dropdowns, inputs, modals, tables) is derived from these
+// values instead of being repainted over the top of a light theme afterwards.
+// Selectors bootstrap does not own live in public/scss/imrnes.scss.
+//
+// Palette comes from the homepage (imrnes-homepage/app/globals.css):
+//   --background #0f0518   --foreground #E6E6FA
+//   --brand-purple #8A2BE2 --brand-purple-dark #4B0082 --brand-green #32CD32
+//
+// Nothing here is `!default`. Harmony's own overrides.scss is imported just
+// before this file and assigns the same variables with `!default`; a `!default`
+// here would lose to it and the forum would stay white.
+
+// ── surfaces ────────────────────────────────────────────────────────────────
+$white: #fff;
+$black: #000;
+
+// A purple-tinted ramp rather than a neutral one, so every grey bootstrap
+// mixes into a component (borders, muted text, striped rows) reads as part of
+// the same dark-violet page instead of as grey sitting on top of it.
+$gray-100: #241033; // raised surface
+$gray-200: #1e0b2b; // card / header surface
+$gray-300: #341a47; // borders
+$gray-400: #5b3d75;
+$gray-500: #8b74a8;
+$gray-600: #a89bc4; // muted text
+$gray-700: #c9bfe0;
+$gray-800: #e0d8f0;
+$gray-900: #E6E6FA; // foreground
+
+$blue: #3b82f6;
+$indigo: #6366f1;
+$purple: #8A2BE2;
+$pink: #ec4899;
+$red: #ef4444;
+$orange: #f97316;
+$yellow: #facc15;
+$green: #32CD32;
+$teal: #14b8a6;
+$cyan: #22d3ee;
+
+$primary: $purple;
+$secondary: #6b4d8a;
+$success: $green;
+$info: $cyan;
+$warning: $yellow;
+$danger: $red;
+
+// $light / $dark are bootstrap's semantic surfaces, not literal colours. On a
+// dark theme "light" means "one step above the page"; templates pair
+// `text-dark bg-light`, and both halves are corrected in imrnes.scss.
+$light: #1a0a26;
+$dark: #0a0310;
+
+$body-bg: #0f0518;
+$body-color: $gray-900;
+$body-secondary-bg: #1a0a26;
+$body-tertiary-bg: #150720;
+$body-emphasis-color: #fff;
+
+// Purple for resting links, green on hover: the homepage does the same, and
+// green body links on every post would shout. #b06bff is --brand-purple lifted
+// until it clears 4.5:1 on #0f0518 — raw #8A2BE2 lands near 4.0:1.
+$link-color: #b06bff;
+$link-hover-color: #32CD32;
+$link-decoration: none;
+$link-hover-decoration: none;
+
+$border-color: $gray-300;
+$border-color-translucent: rgba(#8A2BE2, 0.28);
+$text-muted: $gray-600;
+
+// Purple buttons get white labels. At bootstrap's default 4.5 it measures
+// #8A2BE2 against white as marginal and picks black text instead.
+$min-contrast-ratio: 3;
+
+// This skin *is* the dark theme, so bootstrap's `[data-bs-theme=dark]` block is
+// off. Left on, bootstrap derives it by inverting the palette, which on these
+// colours produces a lavender page (#E6E6FA) with dark-purple text — the exact
+// opposite of the intent. imrnes.scss sets `color-scheme: dark` instead, which
+// is what actually makes native controls and scrollbars render dark.
+$enable-dark-mode: false;
+
+// ── type ────────────────────────────────────────────────────────────────────
+// Share Tech Mono for everything readable. Press Start 2P is applied per
+// selector in imrnes.scss: it is legible at 12px as chrome, unreadable as a
+// paragraph font.
+$font-family-sans-serif: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+$font-family-monospace: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+$font-family-base: $font-family-sans-serif;
+$font-family-secondary: $font-family-sans-serif;
+
+$body-font-weight: 400;
+$headings-font-weight: 400; // Press Start 2P ships one weight; bolding only fakes it
+$headings-color: $gray-900;
+$small-font-size: 0.875rem;
+
+// ── components that read a variable only at build time ──────────────────────
+$input-bg: #150720;
+$input-color: $gray-900;
+$input-border-color: $gray-300;
+$input-placeholder-color: $gray-500;
+$input-focus-border-color: $green;
+$input-focus-box-shadow: 0 0 0 0.2rem rgba(50, 205, 50, 0.2);
+$input-btn-focus-color: rgba(50, 205, 50, 0.25);
+
+$dropdown-bg: #150720;
+$dropdown-border-color: $border-color-translucent;
+$dropdown-link-color: $gray-900;
+$dropdown-link-hover-bg: rgba(#8A2BE2, 0.18);
+$dropdown-link-hover-color: $green;
+
+$modal-content-bg: #150720;
+$modal-content-border-color: $border-color-translucent;
+$modal-backdrop-bg: #05010a;
+$modal-backdrop-opacity: 0.8;
+
+$card-bg: rgba(0, 0, 0, 0.5); // homepage MemberCard: bg-black/50
+$card-border-color: $border-color-translucent;
+$card-cap-bg: rgba(#8A2BE2, 0.08);
+$card-cap-color: $gray-900;
+
+$table-color: $gray-900;
+$table-bg: transparent;
+$table-border-color: $gray-300;
+$table-striped-bg: rgba(#8A2BE2, 0.06);
+$table-hover-bg: rgba(#8A2BE2, 0.12);
+
+$accordion-bg: transparent;
+$accordion-border-color: $gray-300;
+$accordion-button-bg: transparent;
+$accordion-button-active-bg: rgba(#8A2BE2, 0.15);
+$accordion-icon-color: $gray-600;
+
+$breadcrumb-divider-color: $gray-500;
+$breadcrumb-active-color: $gray-900;
+$breadcrumb-divider: quote("/");
+
+$pagination-color: $link-color;
+$pagination-bg: transparent;
+$pagination-border-color: $gray-300;
+$pagination-hover-bg: rgba(#8A2BE2, 0.18);
+$pagination-hover-color: $green;
+$pagination-active-bg: rgba(#8A2BE2, 0.35);
+$pagination-active-border-color: $purple;
+$pagination-disabled-bg: transparent;
+$pagination-disabled-color: $gray-500;
+
+$progress-bg: $gray-200;
+$progress-bar-bg: $green;
+
+$tooltip-bg: #150720;
+$tooltip-color: $gray-900;
+$popover-bg: #150720;
+$popover-border-color: $border-color-translucent;
+$popover-header-bg: rgba(#8A2BE2, 0.15);
+
+$nav-tabs-border-color: $gray-300;
+$nav-tabs-link-active-bg: transparent;
+$nav-tabs-link-active-color: $green;
+$nav-tabs-link-active-border-color: $purple;
+
+$code-color: $green;
+$kbd-bg: $gray-200;
+
+// ── alerts ──────────────────────────────────────────────────────────────────
+// Bootstrap derives these by tinting the hue 80% toward white, which is right
+// for a light page and produces a cream slab on a dark one — the guest CTA
+// banner was a 257px block of #fef5d0. On a dark page the tint has to go the
+// other way: a translucent wash of the hue over the page, with the hue itself
+// (lightened where needed) as the text colour.
+$primary-bg-subtle: rgba(#8A2BE2, 0.14);
+$primary-border-subtle: rgba(#8A2BE2, 0.4);
+$primary-text-emphasis: #c9a2f5;
+
+$secondary-bg-subtle: rgba(#8b74a8, 0.14);
+$secondary-border-subtle: rgba(#8b74a8, 0.4);
+$secondary-text-emphasis: $gray-700;
+
+$success-bg-subtle: rgba(#32CD32, 0.12);
+$success-border-subtle: rgba(#32CD32, 0.4);
+$success-text-emphasis: #84e184;
+
+$info-bg-subtle: rgba(#22d3ee, 0.12);
+$info-border-subtle: rgba(#22d3ee, 0.4);
+$info-text-emphasis: #7de5f5;
+
+$warning-bg-subtle: rgba(#facc15, 0.1);
+$warning-border-subtle: rgba(#facc15, 0.4);
+$warning-text-emphasis: #fde68a;
+
+$danger-bg-subtle: rgba(#ef4444, 0.12);
+$danger-border-subtle: rgba(#ef4444, 0.42);
+$danger-text-emphasis: #fca5a5;
+
+$light-bg-subtle: rgba(#E6E6FA, 0.08);
+$light-border-subtle: rgba(#E6E6FA, 0.25);
+$light-text-emphasis: $gray-700;
+
+$dark-bg-subtle: rgba(#000, 0.35);
+$dark-border-subtle: rgba(#8A2BE2, 0.3);
+$dark-text-emphasis: $gray-900;

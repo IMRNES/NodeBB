@@ -138,6 +138,7 @@ function boostrapImport(themeData) {
 		'@import "generics";',
 		'@import "client";', // core page styles
 		'@import "./theme";', // rest of the theme scss
+		'@import "imrnes";', // this forum's skin; after the theme so it can override it
 		bootswatchSkin && !isCustomSkin ? `@import "bootswatch/dist/${bootswatchSkin}/bootswatch";` : '',
 	].join('\n');
 }
