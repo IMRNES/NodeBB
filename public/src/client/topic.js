@@ -464,7 +464,7 @@ define('forum/topic', [
 	}
 
 	function setupQuickReply() {
-		if (config.enableQuickReply || (config.theme && config.theme.enableQuickReply)) {
+		if (config.enableQuickReply || (config.theme && config.theme.enableQuickReply) || document.querySelector('[component="topic/quickreply/container"]')) {
 			quickreply.init({
 				route: `/topics/${ajaxify.data.tid}`,
 				body: {

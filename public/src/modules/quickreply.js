@@ -70,7 +70,7 @@ define('quickreply', [
 				uploads.forEach((upload) => {
 					text = text + (text ? '\n' : '') + (upload.isImage ? '!' : '') + `[${upload.filename}](${upload.url})`;
 				});
-				element.val(text);
+				element.val(text).trigger('input');
 			},
 		});
 
@@ -131,14 +131,23 @@ define('quickreply', [
 			element.val(draft);
 		}
 
-		element.on('keyup', utils.debounce(function () {
+		function persistDraft() {
 			const text = element.val();
 			if (text) {
 				storage.setItem(qrDraftId, text);
 			} else {
 				storage.removeItem(qrDraftId);
 			}
-		}, 1000));
+		}
+
+		// Input includes paste, mobile keyboards, and speech input. Flush before
+		// navigation as well, so a quick channel switch never loses the last edit.
+		element.on('input', utils.debounce(persistDraft, 1000));
+		$(window).one('action:ajaxify.start', () => {
+			persistDraft();
+			window.removeEventListener('pagehide', persistDraft);
+		});
+		window.addEventListener('pagehide', persistDraft, { once: true });
 
 		components.get('topic/quickreply/expand').on('click', (e) => {
 			e.preventDefault();

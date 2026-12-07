@@ -1,0 +1,1 @@
+<aside class="imrnes-join-conversation"><div><h2>{{tx("imrnes:join-conversation")}}</h2><p>{{tx("imrnes:join-description")}}</p></div><div class="d-flex gap-2"><a href="{config.relative_path}/login" class="btn btn-primary">{{tx("global:login")}}</a></div></aside>

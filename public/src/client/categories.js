@@ -14,7 +14,7 @@ define('forum/categories', ['categorySelector', 'modals', 'benchpress'], functio
 			},
 		});
 
-		if (ajaxify.data.firstRun) {
+		if (ajaxify.data.firstRun && app.user.isAdmin) {
 			const html = await benchpress.render('modals/first-run');
 			modals.dialog({
 				title: '[[category:first-run.welcome]]',
