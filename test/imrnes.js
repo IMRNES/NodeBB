@@ -143,6 +143,29 @@ describe('IMRNES channel workspace', () => {
 	});
 });
 
+describe('IMRNES discussion formatting', () => {
+	it('decorates only exact bridge envelopes, including dynamically loaded messages', () => {
+		const dom = new JSDOM('<div class="topic"></div>', { runScripts: 'outside-only' });
+		dom.window.module = { exports: {} };
+		vm.runInContext(source, dom.getInternalVMContext());
+		const topic = dom.window.document.querySelector('.topic');
+		const bridge = '<p><strong>Discord author</strong></p><blockquote><p>Message</p></blockquote><p><a href="https://discord.com/channels/1/2/3">Source</a></p><p>&lt;!-- imrnes-bridge --&gt;</p>';
+		topic.innerHTML = `<div component="post/content">${bridge}</div><div component="post/content"><p>Normal quote</p><blockquote>Keep this</blockquote></div><div component="post/content"><p>&lt;!-- imrnes-bridge --&gt;</p></div>`;
+		const format = dom.window.module.exports.formatDiscussion;
+		format();
+		format();
+		assert.strictEqual(topic.querySelectorAll('.imrnes-bridge-message').length, 1);
+		assert.strictEqual(topic.querySelectorAll('[hidden]').length, 1);
+		assert.strictEqual(topic.querySelector('.imrnes-message-author').textContent, 'Discord author');
+		assert.strictEqual(topic.querySelector('.imrnes-message-source a').getAttribute('href'), 'https://discord.com/channels/1/2/3');
+		assert.strictEqual(topic.querySelectorAll('blockquote').length, 2);
+		topic.insertAdjacentHTML('beforeend', `<div component="post/content">${bridge}</div>`);
+		format();
+		assert.strictEqual(topic.querySelectorAll('.imrnes-bridge-message').length, 2);
+		dom.window.close();
+	});
+});
+
 describe('Quick reply draft continuity', () => {
 	let dom;
 	let $;

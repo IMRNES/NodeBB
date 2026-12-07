@@ -1137,6 +1137,205 @@ html[data-dir="rtl"] .imrnes-shell.imrnes-drawer-open .imrnes-channels {
 	transform: translateX(0);
 }
 
+// A conversation reads as a stream, with compact messages and a quiet tool rail.
+.imrnes-shell.template-topic {
+	.imrnes-discussion-layout {
+		gap: 1.5rem !important;
+	}
+
+	.topic .posts-container {
+		width: 100%;
+		max-width: none;
+	}
+
+	.imrnes-discussion-tools {
+		flex: 0 0 170px !important;
+	}
+
+	.topic .posts.timeline {
+		padding: 0.5rem !important;
+		background: #211d2b;
+
+		> [component="post"] {
+			margin: 0;
+			padding: 1rem 0.75rem !important;
+			border-bottom: 1px solid #393244;
+			border-radius: 6px;
+
+			&:last-child {
+				border-bottom: 0;
+			}
+
+			&::before,
+			&::after {
+				display: none;
+			}
+
+			> .post-container-parent {
+				margin-inline-start: 0;
+			}
+
+			&:hover,
+			&:focus-within {
+				background: #292332;
+			}
+		}
+
+		.post-container {
+			gap: 0.35rem !important;
+		}
+
+		.post-header {
+			row-gap: 0.25rem;
+		}
+
+		.post-header a[data-username] {
+			color: #e6e1ee;
+		}
+
+		.post-footer {
+			border-bottom: 0 !important;
+			padding-bottom: 0 !important;
+		}
+
+		[component="post/actions"] {
+			opacity: 1;
+
+			.btn {
+				min-width: 36px;
+				min-height: 36px;
+			}
+		}
+
+		[component="post/content"] {
+			line-height: 1.65;
+
+			> :last-child,
+			> p:has(+ [hidden]) {
+				margin-bottom: 0;
+			}
+
+			p {
+				margin-bottom: 0.65rem;
+			}
+
+			img,
+			video {
+				max-height: 480px;
+				object-fit: contain;
+				border-radius: 8px;
+			}
+
+			pre {
+				max-width: 100%;
+			}
+		}
+
+		.imrnes-bridge-message {
+			.imrnes-message-author {
+				margin-bottom: 0.35rem;
+				color: #c5efbe;
+			}
+
+			> blockquote {
+				background: transparent;
+				border-inline-start: 2px solid #695180;
+				padding: 0.25rem 0.75rem;
+				margin-block: 0.25rem 0.5rem;
+				color: #e6e1ee;
+
+				> p:last-child {
+					margin-bottom: 0;
+				}
+			}
+
+			.imrnes-message-source {
+				font-size: 0.75rem;
+
+				a {
+					color: #bdb1ce;
+				}
+			}
+		}
+	}
+
+	.topic-main-buttons > .card,
+	.topic-sidebar-tools {
+		background: #211d2b;
+		border-color: var(--imrnes-border) !important;
+	}
+
+	.topic-sidebar-tools .btn,
+	.topic-main-buttons .btn {
+		min-height: 44px;
+	}
+
+	[component="topic/quickreply/container"] {
+		background: #1a1725;
+		box-shadow: 0 4px 20px #100e1733;
+
+		form {
+			min-width: 0;
+		}
+
+		textarea {
+			min-height: 100px;
+			max-height: 40vh;
+			resize: vertical;
+			background: #211d2b;
+		}
+
+		button {
+			min-width: 44px;
+			min-height: 44px;
+		}
+	}
+
+	.pagination-block .btn {
+		min-height: 44px;
+	}
+
+	.navigator-mobile {
+		> .pagination-block {
+			height: 44px !important;
+			background: #1a1725 !important;
+			color: #e6e1ee !important;
+			border-color: #695180 !important;
+		}
+
+		.progress-bar {
+			height: 42px !important;
+			background: #392b47 !important;
+		}
+
+		.wrapper > a {
+			display: flex !important;
+			align-items: center;
+			justify-content: center;
+			min-height: 44px;
+		}
+	}
+
+	@include media-breakpoint-down(sm) {
+		.topic .posts.timeline {
+			padding: 0.25rem !important;
+
+			> [component="post"] {
+				padding: 0.75rem 0.5rem !important;
+			}
+
+			[component="post/actions"] .btn {
+				min-width: 44px;
+				min-height: 44px;
+			}
+		}
+
+		[component="topic/quickreply/container"] {
+			padding: 0.75rem;
+		}
+	}
+}
+
 .imrnes-shell {
 	.imrnes-channel-card {
 		position: relative;

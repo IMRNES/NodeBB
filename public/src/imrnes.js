@@ -1,5 +1,27 @@
 'use strict';
 
+// Only decorate the bridge's exact envelope; ordinary quotes and messages keep
+// their original presentation. Stored post content and the editor stay intact.
+export function formatDiscussion() {
+	document.querySelectorAll('.topic [component="post/content"]').forEach((content) => {
+		const paragraphs = [...content.children];
+		const marker = paragraphs.at(-1);
+		const source = paragraphs.find(el => el.matches('p') && el.children.length === 1 &&
+			el.firstElementChild.matches('a[href]') &&
+			/^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/.test(el.firstElementChild.getAttribute('href')));
+		if (!marker || !marker.matches('p') || marker.children.length || marker.textContent.trim() !== '<!-- imrnes-bridge -->' || !source) {
+			return;
+		}
+		marker.hidden = true;
+		content.classList.add('imrnes-bridge-message');
+		source.classList.add('imrnes-message-source');
+		const author = paragraphs[0];
+		if (author.matches('p') && author.children.length === 1 && author.firstElementChild.matches('strong') && author.textContent === author.firstElementChild.textContent) {
+			author.classList.add('imrnes-message-author');
+		}
+	});
+}
+
 // The shell persists across ajaxify navigation. Page controls are delegated so
 // opening a category never adds another set of event listeners.
 export function init(hooks) {
@@ -208,6 +230,13 @@ export function init(hooks) {
 	}
 	retry.addEventListener('click', loadChannels);
 	hooks.on('action:ajaxify.start', () => closeDrawer(false));
-	hooks.on('action:ajaxify.end', updateLocation);
+	hooks.on('action:ajaxify.end', () => {
+		updateLocation();
+		formatDiscussion();
+	});
+	hooks.on('action:topic.loaded', formatDiscussion);
+	hooks.on('action:posts.loaded', formatDiscussion);
+	hooks.on('action:posts.edited', formatDiscussion);
+	formatDiscussion();
 	loadChannels();
 }

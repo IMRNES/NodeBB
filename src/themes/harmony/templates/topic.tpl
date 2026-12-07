@@ -10,7 +10,7 @@
 </div>
 {{{ end }}}
 
-<div class="flex-fill" itemid="{url}" itemscope itemtype="https://schema.org/DiscussionForumPosting">
+<div class="imrnes-discussion flex-fill" itemid="{url}" itemscope itemtype="https://schema.org/DiscussionForumPosting">
 	<!-- IMPORT partials/topic/meta-tags.tpl -->
 
 	<div class="d-flex flex-column gap-3">
@@ -61,7 +61,7 @@
 				<!-- IMPORT partials/topic/deleted-message.tpl -->
 				{{{ end }}}
 
-				<div class="d-flex gap-0 gap-lg-5">
+				<div class="imrnes-discussion-layout d-flex gap-0 gap-lg-5">
 					<div class="posts-container" style="min-width: 0;">
 						<ul component="topic" class="posts timeline list-unstyled p-0 py-3" style="min-width: 0;" data-tid="{tid}" data-cid="{cid}">
 						{{{ each posts }}}
@@ -88,7 +88,7 @@
 						<!-- IMPORT partials/topic/guest-cta.tpl -->
 						{{{ end }}}
 					</div>
-					<div class="d-flex d-none d-lg-block flex-grow-1 mt-2">
+					<div class="imrnes-discussion-tools d-flex d-none d-lg-block flex-grow-1 mt-2">
 						<div class="sticky-top" style="{{{ if config.theme.topicSidebarTools }}}top:2rem;{{{ else }}}top:6rem; {{{ end }}} z-index:1;">
 							<div class="d-flex flex-column gap-3 align-items-end">
 								{{{ if config.theme.topicSidebarTools }}}
