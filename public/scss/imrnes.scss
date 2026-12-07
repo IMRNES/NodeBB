@@ -324,6 +324,131 @@ a {
 }
 
 // Discord-inspired workspace: utility rail / channels / conversation.
+// Profile covers belong to the content column, clear of both navigation rails.
+.imrnes-shell .account {
+	margin-top: 0;
+	min-width: 0;
+
+	> .cover {
+		position: relative !important;
+		top: auto !important;
+		border: 1px solid var(--imrnes-border);
+		border-radius: 12px;
+		background-color: var(--imrnes-surface);
+
+		&,
+		> .container,
+		.controls {
+			height: 180px;
+		}
+
+		.controls {
+			line-height: 180px;
+		}
+	}
+
+	.imrnes-profile-identity {
+		position: relative;
+		padding-inline: 1rem;
+		border-color: var(--imrnes-border) !important;
+
+		.avatar-wrapper {
+			margin-top: -48px;
+			flex-shrink: 0;
+		}
+
+		.fullname {
+			overflow-wrap: anywhere;
+		}
+
+		.username {
+			color: #bdb1ce;
+		}
+
+		.btn {
+			min-height: 44px;
+		}
+	}
+
+	.imrnes-profile-layout > .flex-shrink-0 {
+		border-color: var(--imrnes-border) !important;
+
+		.btn {
+			display: flex;
+			align-items: center !important;
+			gap: 0.75rem;
+			min-height: 44px;
+			padding: 0.6rem 0.75rem;
+			border-radius: 6px;
+			color: #bdb1ce;
+
+			&:hover,
+			&:focus-visible {
+				background: #30283b;
+				color: #eeeaf6;
+			}
+
+			&.active {
+				background: #392b47;
+				color: var(--imrnes-accent);
+				box-shadow: inset 3px 0 var(--imrnes-accent);
+			}
+		}
+	}
+
+	.account-stats {
+		padding-inline: 0;
+
+		.stat > .card {
+			background: var(--imrnes-surface);
+			border: 1px solid var(--imrnes-border) !important;
+			border-radius: 10px !important;
+			min-height: 120px;
+			gap: 0.5rem;
+		}
+
+		.stat-label {
+			color: #bdb1ce;
+		}
+	}
+
+	@include media-breakpoint-down(md) {
+		> .cover {
+			&,
+			> .container,
+			.controls {
+				height: 140px;
+			}
+
+			.controls {
+				line-height: 140px;
+			}
+		}
+
+		.imrnes-profile-identity {
+			padding-inline: 0;
+		}
+
+		.imrnes-profile-layout > .flex-shrink-0 {
+			padding-right: 0 !important;
+
+			> div {
+				flex-wrap: nowrap !important;
+				overflow-x: auto;
+				padding: 4px;
+				border: 1px solid var(--imrnes-border);
+				border-radius: 10px;
+				background: var(--imrnes-surface);
+			}
+
+			.btn {
+				flex-shrink: 0;
+				white-space: nowrap;
+			}
+		}
+	}
+}
+
 .imrnes-shell {
 	--imrnes-channel-bg: #191621;
 	--imrnes-panel-bg: #211d2b;
