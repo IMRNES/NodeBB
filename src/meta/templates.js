@@ -41,9 +41,12 @@ async function processImports(paths, templatePath, source) {
 Templates.processImports = processImports;
 
 async function getTemplateDirs(activePlugins) {
-	const pluginTemplates = activePlugins.map((id) => {
+	const pluginTemplates = activePlugins.flatMap((id) => {
 		if (themeNamePattern.test(id)) {
-			return nconf.get('theme_templates_path');
+			const themeTemplates = nconf.get('theme_templates_path');
+			// Keep this forum's Harmony overrides in source control, outside node_modules.
+			return id === 'nodebb-theme-harmony' ?
+				[themeTemplates, path.join(__dirname, '../themes/harmony/templates')] : [themeTemplates];
 		}
 		if (!plugins.pluginsData[id]) {
 			return '';

@@ -107,6 +107,7 @@ app.onDomReady = function () {
 			'forum/header',
 			'hooks',
 		], function (taskbar, pagination, messages, search, header, hooks) {
+			require('./imrnes').init(hooks);
 			header.prepareDOM();
 			taskbar.init();
 			pagination.init();

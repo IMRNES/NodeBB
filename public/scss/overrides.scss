@@ -6,9 +6,8 @@
 // values instead of being repainted over the top of a light theme afterwards.
 // Selectors bootstrap does not own live in public/scss/imrnes.scss.
 //
-// Palette comes from the homepage (imrnes-homepage/app/globals.css):
-//   --background #0f0518   --foreground #E6E6FA
-//   --brand-purple #8A2BE2 --brand-purple-dark #4B0082 --brand-green #32CD32
+// Retain the homepage's violet/green identity with quieter neutral surfaces
+// and lighter text for reading long discussions.
 //
 // Nothing here is `!default`. Harmony's own overrides.scss is imported just
 // before this file and assigns the same variables with `!default`; a `!default`
@@ -42,7 +41,7 @@ $green: #32CD32;
 $teal: #14b8a6;
 $cyan: #22d3ee;
 
-$primary: $purple;
+$primary: #7540c8;
 $secondary: #6b4d8a;
 $success: $green;
 $info: $cyan;
@@ -55,10 +54,10 @@ $danger: $red;
 $light: #1a0a26;
 $dark: #0a0310;
 
-$body-bg: #0f0518;
+$body-bg: #100e18;
 $body-color: $gray-900;
-$body-secondary-bg: #1a0a26;
-$body-tertiary-bg: #150720;
+$body-secondary-bg: #1a1725;
+$body-tertiary-bg: #15121e;
 $body-emphasis-color: #fff;
 
 // Purple for resting links, green on hover: the homepage does the same, and
@@ -69,13 +68,12 @@ $link-hover-color: #32CD32;
 $link-decoration: none;
 $link-hover-decoration: none;
 
-$border-color: $gray-300;
-$border-color-translucent: rgba(#8A2BE2, 0.28);
+$border-color: #393244;
+$border-color-translucent: rgba(#c9bfe0, 0.16);
 $text-muted: $gray-600;
 
-// Purple buttons get white labels. At bootstrap's default 4.5 it measures
-// #8A2BE2 against white as marginal and picks black text instead.
-$min-contrast-ratio: 3;
+// The primary purple supports white labels at the normal text contrast target.
+$min-contrast-ratio: 4.5;
 
 // This skin *is* the dark theme, so bootstrap's `[data-bs-theme=dark]` block is
 // off. Left on, bootstrap derives it by inverting the palette, which on these
@@ -85,24 +83,23 @@ $min-contrast-ratio: 3;
 $enable-dark-mode: false;
 
 // ── type ────────────────────────────────────────────────────────────────────
-// Share Tech Mono for everything readable. Press Start 2P is applied per
-// selector in imrnes.scss: it is legible at 12px as chrome, unreadable as a
-// paragraph font.
-$font-family-sans-serif: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+// Use readable UI typography for navigation and discussions; reserve the
+// pixel face for the brand. Code keeps a dedicated monospace stack.
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 $font-family-monospace: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 $font-family-base: $font-family-sans-serif;
 $font-family-secondary: $font-family-sans-serif;
 
 $body-font-weight: 400;
-$headings-font-weight: 400; // Press Start 2P ships one weight; bolding only fakes it
+$headings-font-weight: 600;
 $headings-color: $gray-900;
 $small-font-size: 0.875rem;
 
 // ── components that read a variable only at build time ──────────────────────
-$input-bg: #150720;
+$input-bg: #15121e;
 $input-color: $gray-900;
 $input-border-color: $gray-300;
-$input-placeholder-color: $gray-500;
+$input-placeholder-color: $gray-600;
 $input-focus-border-color: $green;
 $input-focus-box-shadow: 0 0 0 0.2rem rgba(50, 205, 50, 0.2);
 $input-btn-focus-color: rgba(50, 205, 50, 0.25);
@@ -118,7 +115,7 @@ $modal-content-border-color: $border-color-translucent;
 $modal-backdrop-bg: #05010a;
 $modal-backdrop-opacity: 0.8;
 
-$card-bg: rgba(0, 0, 0, 0.5); // homepage MemberCard: bg-black/50
+$card-bg: #1a1725;
 $card-border-color: $border-color-translucent;
 $card-cap-bg: rgba(#8A2BE2, 0.08);
 $card-cap-color: $gray-900;
