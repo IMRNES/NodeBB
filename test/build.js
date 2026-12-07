@@ -160,7 +160,7 @@ describe('Build', () => {
 		// Bootstrap resolves $body-bg into a custom property; a light theme puts
 		// #fff here.
 		assert(
-			css.includes('--bs-body-bg: #0f0518'),
+			css.includes('--bs-body-bg: #100e18'),
 			'body background is not the skin colour — overrides.scss is not winning'
 		);
 		assert(
