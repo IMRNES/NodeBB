@@ -518,8 +518,8 @@ define('forum/topic', [
 	function updateUserBookmark(index) {
 		const bookmarkKey = 'topic:' + ajaxify.data.tid + ':bookmark';
 		const currentBookmark = ajaxify.data.bookmark || storage.getItem(bookmarkKey);
-		if (config.topicPostSort === 'newest_to_oldest') {
-			index = Math.max(1, ajaxify.data.postcount - index + 2);
+		if ((ajaxify.data.sortOption || config.topicPostSort) === 'newest_to_oldest') {
+			index = Math.max(1, ajaxify.data.postcount - index + 1);
 		}
 
 		if (

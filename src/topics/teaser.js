@@ -89,11 +89,11 @@ module.exports = function (Topics) {
 
 	function calcTeaserIndex(teaserPost, postCountInTopic, sortNewToOld) {
 		if (teaserPost === 'first') {
-			return 1;
+			return sortNewToOld ? postCountInTopic : 1;
 		}
 
 		if (sortNewToOld) {
-			return Math.min(2, postCountInTopic);
+			return 1;
 		}
 		return postCountInTopic;
 	}

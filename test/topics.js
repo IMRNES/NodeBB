@@ -500,13 +500,13 @@ describe('Topic\'s', () => {
 				});
 			});
 
-			it('should return main post and last 2 posts', async () => {
+			it('should return the newest three posts without pinning the opening post', async () => {
 				const topicData = await topics.getTopicData(tid);
 				const data = await topics.getTopicWithPosts(topicData, `tid:${tid}:posts`, topic.userId, 0, 2, true);
 				assert.strictEqual(data.posts.length, 3);
-				assert.strictEqual(data.posts[0].content, 'main post');
-				assert.strictEqual(data.posts[1].content, 'topic reply 30');
-				assert.strictEqual(data.posts[2].content, 'topic reply 29');
+				assert.strictEqual(data.posts[0].content, 'topic reply 30');
+				assert.strictEqual(data.posts[1].content, 'topic reply 29');
+				assert.strictEqual(data.posts[2].content, 'topic reply 28');
 				data.posts.forEach((post, index) => {
 					assert.strictEqual(post.index, index);
 				});
@@ -517,9 +517,9 @@ describe('Topic\'s', () => {
 				const start = 1;
 				const data = await topics.getTopicWithPosts(topicData, `tid:${tid}:posts`, topic.userId, start, 3, true);
 				assert.strictEqual(data.posts.length, 3);
-				assert.strictEqual(data.posts[0].content, 'topic reply 30');
-				assert.strictEqual(data.posts[1].content, 'topic reply 29');
-				assert.strictEqual(data.posts[2].content, 'topic reply 28');
+				assert.strictEqual(data.posts[0].content, 'topic reply 29');
+				assert.strictEqual(data.posts[1].content, 'topic reply 28');
+				assert.strictEqual(data.posts[2].content, 'topic reply 27');
 				data.posts.forEach((post, index) => {
 					assert.strictEqual(post.index, index + start);
 				});
@@ -530,9 +530,9 @@ describe('Topic\'s', () => {
 				const start = 2;
 				const data = await topics.getTopicWithPosts(topicData, `tid:${tid}:posts`, topic.userId, start, 4, true);
 				assert.strictEqual(data.posts.length, 3);
-				assert.strictEqual(data.posts[0].content, 'topic reply 29');
-				assert.strictEqual(data.posts[1].content, 'topic reply 28');
-				assert.strictEqual(data.posts[2].content, 'topic reply 27');
+				assert.strictEqual(data.posts[0].content, 'topic reply 28');
+				assert.strictEqual(data.posts[1].content, 'topic reply 27');
+				assert.strictEqual(data.posts[2].content, 'topic reply 26');
 				data.posts.forEach((post, index) => {
 					assert.strictEqual(post.index, index + start);
 				});
@@ -543,9 +543,9 @@ describe('Topic\'s', () => {
 				const start = 28;
 				const data = await topics.getTopicWithPosts(topicData, `tid:${tid}:posts`, topic.userId, start, 30, true);
 				assert.strictEqual(data.posts.length, 3);
-				assert.strictEqual(data.posts[0].content, 'topic reply 3');
-				assert.strictEqual(data.posts[1].content, 'topic reply 2');
-				assert.strictEqual(data.posts[2].content, 'topic reply 1');
+				assert.strictEqual(data.posts[0].content, 'topic reply 2');
+				assert.strictEqual(data.posts[1].content, 'topic reply 1');
+				assert.strictEqual(data.posts[2].content, 'main post');
 				data.posts.forEach((post, index) => {
 					assert.strictEqual(post.index, index + start);
 				});
@@ -563,16 +563,38 @@ describe('Topic\'s', () => {
 				});
 			});
 
-			it('should get all posts in reverse with main post at the start followed by reply 30', async () => {
+			it('should get all posts newest first with the opening post last', async () => {
 				const topicData = await topics.getTopicData(tid);
 				const data = await topics.getTopicWithPosts(topicData, `tid:${tid}:posts`, topic.userId, 0, -1, true);
 				assert.strictEqual(data.posts.length, 31);
-				assert.strictEqual(data.posts[0].content, 'main post');
-				assert.strictEqual(data.posts[1].content, 'topic reply 30');
-				assert.strictEqual(data.posts[data.posts.length - 1].content, 'topic reply 1');
+				assert.strictEqual(data.posts[0].content, 'topic reply 30');
+				assert.strictEqual(data.posts[1].content, 'topic reply 29');
+				assert.strictEqual(data.posts[data.posts.length - 1].content, 'main post');
 				data.posts.forEach((post, index) => {
 					assert.strictEqual(post.index, index);
 				});
+			});
+
+			it('should page through newest posts without duplicates and resolve matching permalinks', async () => {
+				const topicData = await topics.getTopicData(tid);
+				const first = await topics.getTopicPosts(topicData, `tid:${tid}:posts`, 0, 19, topic.userId, true);
+				const second = await topics.getTopicPosts(topicData, `tid:${tid}:posts`, 20, 39, topic.userId, true);
+				const all = first.concat(second);
+				assert.strictEqual(all.length, 31);
+				assert.strictEqual(new Set(all.map(p => p.pid)).size, 31);
+				assert.strictEqual(all[30].pid, topicData.mainPid);
+				await Promise.all([all[0], all[19], all[20], all[30]].map(async (post) => {
+					const index = await posts.getPidIndex(post.pid, tid, 'newest_to_oldest');
+					assert.strictEqual(index, post.index);
+				}));
+			});
+
+			it('should load the newest post alone at index zero', async () => {
+				const topicData = await topics.getTopicData(tid);
+				const data = await topics.getTopicPosts(topicData, `tid:${tid}:posts`, 0, 0, topic.userId, true);
+				assert.strictEqual(data.length, 1);
+				assert.strictEqual(data[0].content, 'topic reply 30');
+				assert.strictEqual(data[0].index, 0);
 			});
 
 			it('should return empty array if first param is falsy', async () => {
@@ -2081,6 +2103,23 @@ describe('Topic\'s', () => {
 			const t = await topics.post({ uid: uid, title: 'topic 1', content: 'content 1', cid: categoryObj.cid });
 			const index = await socketTopics.getMyNextPostIndex({ uid: adminUid }, { tid: t.topicData.tid, index: 1, sort: 'oldest_to_newest' });
 			assert.strictEqual(index, 0);
+		});
+
+		it('should distinguish no posts from the newest post at index zero', async () => {
+			const cat = await categories.create({ name: 'newest navigation category' });
+			const t = await topics.post({ uid: fooUid, title: 'newest navigation', content: 'opening post', cid: cat.cid });
+			const data = { tid: t.topicData.tid, index: 1, sort: 'newest_to_oldest' };
+			assert.strictEqual(await socketTopics.getMyNextPostIndex({ uid: adminUid }, data), null);
+			await topics.reply({ uid: adminUid, content: 'newest reply', tid: t.topicData.tid });
+			assert.strictEqual(await socketTopics.getMyNextPostIndex({ uid: adminUid }, data), 0);
+		});
+
+		it('should navigate to the opening post at the end of newest order', async () => {
+			const cat = await categories.create({ name: 'newest navigation category' });
+			const t = await topics.post({ uid: adminUid, title: 'opening navigation', content: 'opening post', cid: cat.cid });
+			await topics.reply({ uid: fooUid, content: 'newest reply', tid: t.topicData.tid });
+			const data = { tid: t.topicData.tid, index: 1, sort: 'newest_to_oldest' };
+			assert.strictEqual(await socketTopics.getMyNextPostIndex({ uid: adminUid }, data), 1);
 		});
 
 		it('should get users next post index in topic', async () => {

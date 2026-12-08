@@ -42,13 +42,13 @@ define('forum/topic/postTools', [
 
 			const postEl = $this.parents('[data-pid]');
 			const pid = postEl.attr('data-pid');
-			const index = parseInt(postEl.attr('data-index'), 10);
+			const isMainPost = String(pid) === String(ajaxify.data.mainPid);
 
 			socket.emit('posts.loadPostTools', { pid: pid }, async (err, data) => {
 				if (err) {
 					return alerts.error(err);
 				}
-				data.posts.display_move_tools = data.posts.display_move_tools && index !== 0;
+				data.posts.display_move_tools = data.posts.display_move_tools && !isMainPost;
 
 				const html = await app.parseAndTranslate('partials/topic/post-menu-list', data);
 				const clipboard = require('clipboard');

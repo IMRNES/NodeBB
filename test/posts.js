@@ -930,14 +930,14 @@ describe('Post\'s', () => {
 			const lastReply = await apiTopics.reply({ uid: voterUid }, { tid: result.topicData.tid, content: 'second reply' });
 
 			const timestamp = await socketPosts.getPostTimestampByIndex({ uid: voterUid }, {
-				index: 1,
+				index: 0,
 				tid: result.topicData.tid,
 				sort: 'newest_to_oldest',
 			});
 			assert.strictEqual(timestamp, lastReply.timestamp);
 
 			const summary = await socketPosts.getPostSummaryByIndex({ uid: voterUid }, {
-				index: 1,
+				index: 0,
 				tid: result.topicData.tid,
 				sort: 'newest_to_oldest',
 			});
@@ -969,7 +969,7 @@ describe('Post\'s', () => {
 			});
 
 			const index = await apiPosts.getIndex({ uid: voterUid }, { pid: postData.pid, sort: 'newest_to_oldest' });
-			assert.equal(index, 1);
+			assert.equal(index, 0);
 		});
 
 		describe('deleted topic posts', () => {

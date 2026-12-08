@@ -68,9 +68,9 @@ Posts.getPidIndex = async function (pid, tid, topicPostSort) {
 	const reverse = topicPostSort === 'newest_to_oldest' || topicPostSort === 'most_votes';
 	const index = await db[reverse ? 'sortedSetRevRank' : 'sortedSetRank'](set, pid);
 	if (!utils.isNumber(index)) {
-		return 0;
+		return topicPostSort === 'newest_to_oldest' ? await db.sortedSetCard(set) : 0;
 	}
-	return utils.isNumber(index) ? parseInt(index, 10) + 1 : 0;
+	return parseInt(index, 10) + (topicPostSort === 'newest_to_oldest' ? 0 : 1);
 };
 
 Posts.getPostIndices = async function (posts, uid) {
@@ -92,6 +92,10 @@ Posts.getPostIndices = async function (posts, uid) {
 
 	const pids = posts.map(post => post.pid);
 	const indices = await db[method](sets, pids);
+	if (settings.topicPostSort === 'newest_to_oldest') {
+		const counts = await db.sortedSetsCard(posts.map(p => `tid:${p.tid}:posts`));
+		return indices.map((index, i) => (utils.isNumber(index) ? parseInt(index, 10) : counts[i]));
+	}
 	return indices.map(index => (utils.isNumber(index) ? parseInt(index, 10) + 1 : 0));
 };
 

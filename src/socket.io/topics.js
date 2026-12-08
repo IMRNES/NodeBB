@@ -84,6 +84,11 @@ SocketTopics.getMyNextPostIndex = async function (socket, data) {
 		const topicPids = await cache.get(cacheKey, async () => {
 			return await db[reverse ? 'getSortedSetRevRange' : 'getSortedSetRange'](topicSet, 0, -1);
 		});
+		if (data.sort === 'newest_to_oldest') {
+			const mainPid = await topics.getTopicField(data.tid, 'mainPid');
+			const allPids = topicPids.concat(mainPid ? [String(mainPid)] : []);
+			return allPids.slice(index).concat(allPids.slice(0, index));
+		}
 		return topicPids.slice(index - 1);
 	}
 
@@ -97,7 +102,7 @@ SocketTopics.getMyNextPostIndex = async function (socket, data) {
 	}
 	const postCountInTopic = await db.sortedSetScore(`tid:${data.tid}:posters`, socket.uid);
 	if (postCountInTopic <= 0) {
-		return 0;
+		return data.sort === 'newest_to_oldest' ? null : 0;
 	}
 	const [topicPids, userPidsInCategory] = await Promise.all([
 		getTopicPids(data.index),
@@ -105,6 +110,9 @@ SocketTopics.getMyNextPostIndex = async function (socket, data) {
 	]);
 	const userPidsInTopic = _.intersection(topicPids, userPidsInCategory);
 	if (!userPidsInTopic.length) {
+		if (data.sort === 'newest_to_oldest') {
+			return null;
+		}
 		if (postCountInTopic > 0) {
 			// wrap around to beginning
 			const wrapIndex = await SocketTopics.getMyNextPostIndex(socket, { ...data, index: 1 });

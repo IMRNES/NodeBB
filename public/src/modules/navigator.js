@@ -105,7 +105,7 @@ define('navigator', [
 			return await socket.emit('topics.getMyNextPostIndex', {
 				tid: ajaxify.data.tid,
 				index: Math.max(1, startIndex),
-				sort: config.topicPostSort,
+				sort: ajaxify.data.sortOption || config.topicPostSort,
 			});
 		}
 		if (ajaxify.data.template.topic) {
@@ -113,7 +113,7 @@ define('navigator', [
 			if (lastNextIndex === nextIndex) { // handles last post in pagination
 				nextIndex = await getNext(nextIndex);
 			}
-			if (nextIndex && index !== nextIndex + 1) {
+			if ((nextIndex || ((ajaxify.data.sortOption || config.topicPostSort) === 'newest_to_oldest' && nextIndex === 0)) && index !== nextIndex + 1) {
 				lastNextIndex = nextIndex;
 				$(window).one('action:ajaxify.end', function () {
 					if (paginationBlockEl.find('.dropdown-menu').is(':hidden')) {

@@ -149,7 +149,7 @@ Topics.getTopicsByTids = async function (tids, options) {
 			topic.followed = followData[i].following;
 			topic.unread = parseInt(uid, 10) <= 0 || (!hasRead[i] && !topic.ignored);
 			topic.bookmark = bookmarks[i] && (sortNewToOld ?
-				Math.max(1, topic.postcount + 2 - bookmarks[i]) :
+				Math.max(1, topic.postcount + 1 - bookmarks[i]) :
 				Math.min(topic.postcount, bookmarks[i] + 1));
 			topic.unreplied = !topic.teaser;
 

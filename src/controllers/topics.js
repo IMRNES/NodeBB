@@ -350,7 +350,7 @@ async function addOldCategory(topicData, userPrivileges, userLang) {
  * @returns {Promise<void>}
  */
 async function addTags(topicData, req, res, currentPage, postAtIndex) {
-	let mainPost = topicData.posts.find(p => parseInt(p.index, 10) === 0);
+	let mainPost = topicData.posts.find(p => String(p.pid) === String(topicData.mainPid));
 	if (!mainPost) {
 		mainPost = await posts.getPostData(topicData.mainPid);
 	}

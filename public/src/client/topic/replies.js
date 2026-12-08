@@ -73,7 +73,7 @@ define('forum/topic/replies', ['forum/topic/posts', 'hooks', 'alerts', 'api'], f
 		app.parseAndTranslate('topic', 'posts', data, async function (html) {
 			const replies = $('[component="post"][data-pid="' + post.toPid + '"] [component="post/replies"]').first();
 			if (replies.length) {
-				if (config.topicPostSort === 'newest_to_oldest') {
+				if ((ajaxify.data.sortOption || config.topicPostSort) === 'newest_to_oldest') {
 					replies.prepend(html);
 				} else {
 					replies.append(html);

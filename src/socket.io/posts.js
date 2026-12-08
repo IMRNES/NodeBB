@@ -20,6 +20,10 @@ SocketPosts.getRawPost = async function (socket, pid) {
 };
 
 async function getPidByIndex(tid, index, sort) {
+	if (sort === 'newest_to_oldest') {
+		const pids = await db.getSortedSetRevRange(`tid:${tid}:posts`, index, index);
+		return pids[0] || (index === await db.sortedSetCard(`tid:${tid}:posts`) ? await topics.getTopicField(tid, 'mainPid') : null);
+	}
 	if (index === 0) {
 		return await topics.getTopicField(tid, 'mainPid');
 	}

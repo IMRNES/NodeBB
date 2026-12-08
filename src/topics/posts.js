@@ -26,36 +26,44 @@ module.exports = function (Topics) {
 			return [];
 		}
 
+		// Newest includes the opening post at the end, rather than pinning it.
+		const newest = reverse && set === `tid:${topicData.tid}:posts`;
+		let pids;
 		let repliesStart = start;
-		let repliesStop = stop;
-		if (stop > 0) {
-			repliesStop -= 1;
-			if (start > 0) {
-				repliesStart -= 1;
+		if (newest) {
+			const replyCount = await db.sortedSetCard(set);
+			pids = start < replyCount ? await posts.getPidsFromSet(set, start, stop, true) : [];
+			if (topicData.mainPid && start <= replyCount && (stop < 0 || stop >= replyCount)) {
+				pids.push(topicData.mainPid);
 			}
-		}
-		let pids = [];
-		if (start !== 0 || stop !== 0) {
-			pids = await posts.getPidsFromSet(set, repliesStart, repliesStop, reverse);
-		}
-		if (!pids.length && !topicData.mainPid) {
-			return [];
-		}
-
-		if (topicData.mainPid && start === 0) {
-			pids.unshift(topicData.mainPid);
+		} else {
+			let repliesStop = stop;
+			if (stop > 0) {
+				repliesStop -= 1;
+				if (start > 0) {
+					repliesStart -= 1;
+				}
+			}
+			pids = start !== 0 || stop !== 0 ? await posts.getPidsFromSet(set, repliesStart, repliesStop, reverse) : [];
+			if (topicData.mainPid && start === 0) {
+				pids.unshift(topicData.mainPid);
+			}
 		}
 		let postData = await posts.getPostsByPids(pids, uid);
 		if (!postData.length) {
 			return [];
 		}
-		let replies = postData;
-		if (topicData.mainPid && start === 0) {
-			postData[0].index = 0;
-			replies = postData.slice(1);
+		if (newest) {
+			postData.forEach((post, index) => {
+				post.index = start + index;
+			});
+		} else {
+			const hasMainPost = topicData.mainPid && start === 0;
+			if (hasMainPost) {
+				postData[0].index = 0;
+			}
+			Topics.calculatePostIndices(hasMainPost ? postData.slice(1) : postData, repliesStart);
 		}
-
-		Topics.calculatePostIndices(replies, repliesStart);
 		await addEventStartEnd(postData, set, reverse, topicData);
 		const allPosts = postData.slice();
 		postData = await user.blocks.filter(uid, postData);
@@ -80,21 +88,23 @@ module.exports = function (Topics) {
 		if (!postData.length) {
 			return;
 		}
+		const newest = reverse && set === `tid:${topicData.tid}:posts`;
 		postData.forEach((p, index) => {
-			if (p && p.index === 0 && reverse) {
+			if (p && p.index === 0 && reverse && !newest) {
 				p.eventStart = topicData.lastposttime;
 				p.eventEnd = Date.now();
 			} else if (p && postData[index + 1]) {
 				p.eventStart = reverse ? postData[index + 1].timestamp : p.timestamp;
-				p.eventEnd = reverse ? p.timestamp : postData[index + 1].timestamp;
+				p.eventEnd = newest && p.index === 0 ? Date.now() : (reverse ? p.timestamp : postData[index + 1].timestamp);
 			}
 		});
 		const lastPost = postData[postData.length - 1];
 		if (lastPost) {
 			lastPost.eventStart = reverse ? topicData.timestamp : lastPost.timestamp;
-			lastPost.eventEnd = reverse ? lastPost.timestamp : Date.now();
-			if (lastPost.index) {
-				const nextPost = await db[reverse ? 'getSortedSetRevRangeWithScores' : 'getSortedSetRangeWithScores'](set, lastPost.index, lastPost.index);
+			lastPost.eventEnd = newest && lastPost.index === 0 ? Date.now() : (reverse ? lastPost.timestamp : Date.now());
+			if (lastPost.index || newest) {
+				const nextIndex = lastPost.index + (newest ? 1 : 0);
+				const nextPost = await db[reverse ? 'getSortedSetRevRangeWithScores' : 'getSortedSetRangeWithScores'](set, nextIndex, nextIndex);
 				if (reverse) {
 					lastPost.eventStart = nextPost.length ? nextPost[0].score : lastPost.eventStart;
 				} else {
@@ -166,7 +176,7 @@ module.exports = function (Topics) {
 				post.display_edit_tools = topicPrivileges.isAdminOrMod || (post.selfPost && topicPrivileges['posts:edit']);
 				post.display_delete_tools = topicPrivileges.isAdminOrMod || (post.selfPost && topicPrivileges['posts:delete']);
 				post.display_moderator_tools = post.display_edit_tools || post.display_delete_tools;
-				post.display_move_tools = topicPrivileges.isAdminOrMod && post.index !== 0;
+				post.display_move_tools = topicPrivileges.isAdminOrMod && String(post.pid) !== String(topicData.mainPid);
 				post.display_post_menu = topicPrivileges.isAdminOrMod ||
 					(post.selfPost && !topicData.locked && !post.deleted) ||
 					(post.selfPost && post.deleted && parseInt(post.deleterUid, 10) === parseInt(topicPrivileges.uid, 10)) ||

@@ -81,12 +81,19 @@ define('forum/topic/posts', [
 		}
 	}
 
+	function getPostSort() {
+		return ajaxify.data.sortOption || config.topicPostSort;
+	}
+
 	function updatePostIndices(posts) {
-		if (config.topicPostSort === 'newest_to_oldest') {
-			posts[0].index = 1;
-			components.get('post').not('[data-index=0]').each(function () {
+		if (getPostSort() === 'newest_to_oldest') {
+			posts[0].index = 0;
+			components.get('post').each(function () {
 				const newIndex = parseInt($(this).attr('data-index'), 10) + 1;
-				$(this).attr('data-index', newIndex);
+				const post = $(this);
+				post.attr('data-index', newIndex);
+				post.find('[component="post/anchor"]').attr('data-index', newIndex).attr('id', newIndex + 1);
+				post.find('.post-index').text('#' + (newIndex + 1));
 			});
 		}
 	}
@@ -99,7 +106,7 @@ define('forum/topic/posts', [
 		const posts = data.posts;
 
 		ajaxify.data.pagination.pageCount = Math.max(1, Math.ceil(posts[0].topic.postcount / config.postsPerPage));
-		const direction = config.topicPostSort === 'oldest_to_newest' || config.topicPostSort === 'most_votes' ? 1 : -1;
+		const direction = getPostSort() === 'oldest_to_newest' || getPostSort() === 'most_votes' ? 1 : -1;
 
 		const isPostVisible = (
 			ajaxify.data.pagination.currentPage === ajaxify.data.pagination.pageCount &&
@@ -107,12 +114,12 @@ define('forum/topic/posts', [
 		) || (ajaxify.data.pagination.currentPage === 1 && direction === -1);
 
 		if (isPostVisible) {
-			const repliesSelector = $('[component="post"]:not([data-index=0]), [component="topic/event"]');
+			const repliesSelector = getPostElements().add('[component="topic/event"]');
 			createNewPosts(data, repliesSelector, direction, false, scrollToPost);
 		} else if (ajaxify.data.scrollToMyPost && parseInt(posts[0].uid, 10) === parseInt(app.user.uid, 10)) {
 			// https://github.com/NodeBB/NodeBB/issues/5004#issuecomment-247157441
 			setTimeout(function () {
-				pagination.loadPage(ajaxify.data.pagination.pageCount, scrollToPost);
+				pagination.loadPage(direction < 0 ? 1 : ajaxify.data.pagination.pageCount, scrollToPost);
 			}, 250);
 		} else {
 			updatePagination();
@@ -128,9 +135,9 @@ define('forum/topic/posts', [
 	}
 
 	function onNewPostInfiniteScroll(data) {
-		const direction = (config.topicPostSort === 'oldest_to_newest' || config.topicPostSort === 'most_votes') ? 1 : -1;
+		const direction = (getPostSort() === 'oldest_to_newest' || getPostSort() === 'most_votes') ? 1 : -1;
 
-		const isPreviousPostAdded = $('[component="post"][data-index="' + (data.posts[0].index - 1) + '"]').length;
+		const isPreviousPostAdded = $('[component="post"][data-index="' + (direction < 0 ? 1 : data.posts[0].index - 1) + '"]').length;
 		if (!isPreviousPostAdded && (!data.posts[0].selfPost || !ajaxify.data.scrollToMyPost)) {
 			return;
 		}
@@ -138,7 +145,7 @@ define('forum/topic/posts', [
 		if (!isPreviousPostAdded && data.posts[0].selfPost) {
 			return ajaxify.go('post/' + data.posts[0].pid);
 		}
-		const repliesSelector = $('[component="topic"]>[component="post"]:not([data-index=0]), [component="topic"]>[component="topic/event"]');
+		const repliesSelector = getPostElements().add('[component="topic"]>[component="topic/event"]');
 		createNewPosts(data, repliesSelector, direction, false, function (html) {
 			if (html) {
 				html.addClass('new');
@@ -246,12 +253,17 @@ define('forum/topic/posts', [
 		});
 	}
 
+	function getPostElements() {
+		const posts = $('[component="topic"]>[component="post"]');
+		return getPostSort() === 'newest_to_oldest' ? posts : posts.not('[data-index=0]');
+	}
+
 	Posts.loadMorePosts = function (direction) {
 		if (!components.get('topic').length || navigator.scrollActive) {
 			return;
 		}
 
-		const replies = components.get('topic').find(components.get('post').not('[data-index=0]').not('.new'));
+		const replies = getPostElements().not('.new');
 		const afterEl = direction > 0 ? replies.last() : replies.first();
 		const after = parseInt(afterEl.attr('data-index'), 10) || 0;
 
@@ -270,12 +282,12 @@ define('forum/topic/posts', [
 			after: after + (direction > 0 ? 1 : 0),
 			count: config.postsPerPage,
 			direction: direction,
-			topicPostSort: utils.params().sort || config.topicPostSort,
+			topicPostSort: utils.params().sort || getPostSort(),
 		}, function (data, done) {
 			indicatorEl.fadeOut();
 
 			if (data && data.posts && data.posts.length) {
-				const repliesSelector = $('[component="post"]:not([data-index=0]):not(.new), [component="topic/event"]');
+				const repliesSelector = getPostElements().not('.new').add('[component="topic/event"]');
 				createNewPosts(data, repliesSelector, direction, true, done);
 			} else {
 				navigator.update();
@@ -296,7 +308,7 @@ define('forum/topic/posts', [
 	};
 
 	Posts.addTopicEvents = async function (events) {
-		if (config.topicPostSort === 'most_votes') {
+		if (getPostSort() === 'most_votes') {
 			return;
 		}
 
@@ -307,15 +319,10 @@ define('forum/topic/posts', [
 			))
 		);
 
-		if (config.topicPostSort === 'oldest_to_newest') {
+		if (getPostSort() === 'oldest_to_newest') {
 			$('[component="topic"]').append(translated);
-		} else if (config.topicPostSort === 'newest_to_oldest') {
-			const mainPost = $('[component="topic"] [component="post"][data-index="0"]');
-			if (mainPost.length) {
-				mainPost.after(translated.reverse());
-			} else {
-				$('[component="topic"]').prepend(translated.reverse());
-			}
+		} else if (getPostSort() === 'newest_to_oldest') {
+			$('[component="topic"]').prepend(translated.reverse());
 		}
 
 		$('[component="topic/event"] .timeago').timeago();
@@ -323,7 +330,7 @@ define('forum/topic/posts', [
 
 	async function addNecroPostMessage() {
 		const necroThreshold = ajaxify.data.necroThreshold * 24 * 60 * 60 * 1000;
-		if (!necroThreshold || (config.topicPostSort !== 'newest_to_oldest' && config.topicPostSort !== 'oldest_to_newest')) {
+		if (!necroThreshold || (getPostSort() !== 'newest_to_oldest' && getPostSort() !== 'oldest_to_newest')) {
 			return;
 		}
 
@@ -333,9 +340,6 @@ define('forum/topic/posts', [
 			post = $(post);
 			const prev = post.prev('[component="post"]');
 			if (post.is(':has(.necro-post)') || !prev.length) {
-				return;
-			}
-			if (config.topicPostSort === 'newest_to_oldest' && parseInt(prev.attr('data-index'), 10) === 0) {
 				return;
 			}
 
@@ -415,7 +419,7 @@ define('forum/topic/posts', [
 	};
 
 	Posts.showBottomPostBar = function () {
-		const mainPost = components.get('post', 'index', 0);
+		const mainPost = components.get('post', 'pid', ajaxify.data.mainPid);
 		const placeHolder = $('.post-bar-placeholder');
 		const posts = $('[component="post"]');
 		if (!!mainPost.length && posts.length > 1 && $('.post-bar').length < 2 && placeHolder.length) {
